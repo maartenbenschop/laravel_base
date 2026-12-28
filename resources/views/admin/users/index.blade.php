@@ -14,6 +14,41 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-[#161615] overflow-hidden shadow-sm">
                 <div class="p-6 text-[#EDEDEC]">
+                    <!-- Search Bar -->
+                    <div class="mb-8">
+                        <form action="{{ route('admin.users.index') }}" method="GET" class="flex flex-col sm:flex-row items-center gap-3 w-full">
+                            <div class="w-full sm:w-64">
+                                <input 
+                                    type="text" 
+                                    name="name" 
+                                    value="{{ request('name') }}" 
+                                    placeholder="Search by name..." 
+                                    class="bg-[#161615] border border-[#3E3E3A] text-[#EDEDEC] placeholder-gray-500 focus:border-[#EDEDEC] focus:ring-[#EDEDEC] rounded-none w-full px-4 py-2"
+                                >
+                            </div>
+                            <div class="w-full sm:w-48">
+                                <select name="role" class="bg-[#161615] border border-[#3E3E3A] text-[#EDEDEC] focus:border-[#EDEDEC] focus:ring-[#EDEDEC] rounded-none w-full px-4 py-2 appearance-none">
+                                    <option value="">All Roles</option>
+                                    @foreach($roles as $role)
+                                        <option value="{{ $role->name }}" {{ request('role') == $role->name ? 'selected' : '' }}>
+                                            {{ $role->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="flex gap-2 w-full sm:w-auto">
+                                <button type="submit" class="bg-[#161615] border border-[#3E3E3A] text-[#EDEDEC] px-4 py-2 hover:bg-[#2a2a2a] transition duration-150 flex-1 sm:flex-none">
+                                    Search
+                                </button>
+                                @if(request('name') || request('role'))
+                                    <a href="{{ route('admin.users.index') }}" class="bg-[#161615] border border-[#3E3E3A] text-gray-400 px-4 py-2 hover:text-[#EDEDEC] transition duration-150 text-center flex-1 sm:flex-none">
+                                        Clear
+                                    </a>
+                                @endif
+                            </div>
+                        </form>
+                    </div>
+
                     <table class="min-w-full divide-y divide-[#3E3E3A]">
                         <thead class="bg-[#0a0a0a]">
                             <tr>
@@ -24,7 +59,7 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-[#3E3E3A]">
-                            @foreach ($users as $user)
+                            @forelse ($users as $user)
                                 <tr class="hover:bg-[#2a2a2a] transition-colors">
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-[#EDEDEC]">{{ $user->name }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-[#EDEDEC]">{{ $user->email }}</td>
@@ -44,7 +79,13 @@
                                         </form>
                                     </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="px-6 py-10 text-center text-sm text-gray-400">
+                                        No users found matching your search.
+                                    </td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>

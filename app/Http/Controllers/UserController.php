@@ -12,10 +12,24 @@ class UserController extends Controller
     /**
      * Display a listing of the users.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::with('roles')->get();
-        return view('admin.users.index', compact('users'));
+        $roles = Role::all();
+        $query = User::query()->with('roles');
+
+        if ($name = $request->input('name')) {
+            $query->where('name', 'like', '%' . $name . '%');
+        }
+
+        if ($roleName = $request->input('role')) {
+            $query->whereHas('roles', function ($q) use ($roleName) {
+                $q->where('name', $roleName);
+            });
+        }
+
+        $users = $query->get();
+
+        return view('admin.users.index', compact('users', 'roles'));
     }
 
     /**
@@ -48,7 +62,7 @@ class UserController extends Controller
 
         $user->syncRoles($request->roles);
 
-        return redirect()->route('users.index')->with('status', 'User created successfully.');
+        return redirect()->route('admin.users.index')->with('status', 'User created successfully.');
     }
 
     /**
@@ -80,7 +94,7 @@ class UserController extends Controller
 
         $user->syncRoles($request->roles);
 
-        return redirect()->route('users.index')->with('status', 'User updated successfully.');
+        return redirect()->route('admin.users.index')->with('status', 'User updated successfully.');
     }
 
     /**
@@ -90,6 +104,6 @@ class UserController extends Controller
     {
         $user->delete();
 
-        return redirect()->route('users.index')->with('status', 'User deleted successfully.');
+        return redirect()->route('admin.users.index')->with('status', 'User deleted successfully.');
     }
 }
