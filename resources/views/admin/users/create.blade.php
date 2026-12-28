@@ -1,36 +1,52 @@
-
 <x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-[#EDEDEC] leading-tight">
+            {{ __('Create New User') }}
+        </h2>
+    </x-slot>
+
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white border border-black p-6">
-                <h2 class="text-2xl font-bold text-black mb-6">Create New User</h2>
-
-                <form action="{{ route('admin.users.store') }}" method="POST">
+            <div class="bg-[#161615] p-8 shadow-sm">
+                <form method="POST" action="{{ route('admin.users.store') }}" class="space-y-6">
                     @csrf
-                    <div class="mb-4">
-                        <label class="block text-black font-bold mb-1">Name</label>
-                        <input type="text" name="name" class="w-full border border-black p-2" required>
+
+                    <div>
+                        <x-input-label for="name" :value="__('Name')" />
+                        <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name')" required autofocus />
+                        <x-input-error class="mt-2" :messages="$errors->get('name')" />
                     </div>
-                    <div class="mb-4">
-                        <label class="block text-black font-bold mb-1">Email</label>
-                        <input type="email" name="email" class="w-full border border-black p-2" required>
+
+                    <div>
+                        <x-input-label for="email" :value="__('Email')" />
+                        <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email')" required />
+                        <x-input-error class="mt-2" :messages="$errors->get('email')" />
                     </div>
-                    <div class="mb-4">
-                        <label class="block text-black font-bold mb-1">Password</label>
-                        <input type="password" name="password" class="w-full border border-black p-2" required>
+
+                    <div>
+                        <x-input-label for="password" :value="__('Password')" />
+                        <x-text-input id="password" name="password" type="password" class="mt-1 block w-full" :value="old('password')" required />
+                        <x-input-error class="mt-2" :messages="$errors->get('password')" />
                     </div>
-                    <div class="mb-4">
-                        <label class="block text-black font-bold mb-1">Roles</label>
-                        <div class="border border-black p-2">
+
+                    <div>
+                        <x-input-label for="roles" :value="__('Roles')" />
+                        <div class="mt-2 space-y-2">
                             @foreach($roles as $role)
-                            <div class="flex items-center mb-2">
-                                <input type="checkbox" name="roles[]" value="{{ $role->id }}" id="role_{{ $role->id }}" class="mr-2">
-                                <label for="role_{{ $role->id }}">{{ $role->name }}</label>
-                            </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="roles[]" value="{{ $role->name }}" id="role_{{ $role->name }}" class="rounded border-[#3E3E3A] bg-[#161615] text-indigo-600 focus:ring-indigo-500">
+                                    <label for="role_{{ $role->name }}" class="ms-2 text-sm text-[#EDEDEC]">
+                                        {{ $role->name }}
+                                    </label>
+                                </div>
                             @endforeach
                         </div>
+                        <x-input-error class="mt-2" :messages="$errors->get('roles')" />
                     </div>
-                    <button type="submit" class="bg-black text-white px-4 py-2 font-bold">Save User</button>
+
+                    <div class="flex items-center gap-4">
+                        <x-primary-button>{{ __('Save User') }}</x-primary-button>
+                    </div>
                 </form>
             </div>
         </div>

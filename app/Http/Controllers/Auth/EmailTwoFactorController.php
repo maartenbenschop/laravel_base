@@ -33,8 +33,9 @@ class EmailTwoFactorController extends Controller
             $user->two_factor_email_expires_at && 
             $user->two_factor_email_expires_at->isFuture()) {
             
-            // Clear the code and expiry
+            // Mark as verified
             $user->forceFill([
+                'two_factor_verified' => true,
                 'two_factor_email_code' => null,
                 'two_factor_email_expires_at' => null,
             ])->save();
@@ -58,20 +59,7 @@ class EmailTwoFactorController extends Controller
             return redirect()->route('login');
         }
 
-        // Generate 6-digit code
-        $code = (string) rand(100000, 999999);
-        $expiresAt = Carbon::now()->addMinutes(10);
-
-        $user->forceFill([
-            'two_factor_email_code' => $code,
-            'two_factor_email_expires_at' => $expiresAt,
-        ])->save();
-
-        // In a real app, you would send an email here.
-        // Mail::to($user->email)->send(new TwoFactorCodeMail($code));
-
-        // For development/testing, we'll log it.
-        \Log::info("2FA Code for {$user->email}: {$code}");
+        $user->generateTwoFactorCode();
 
         return back()->with('status', 'A new verification code has been sent to your email.');
     }

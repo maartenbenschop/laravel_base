@@ -49,6 +49,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_email_expires_at' => 'datetime',
+            'two_factor_verified' => 'boolean',
         ];
     }
 
@@ -57,8 +58,23 @@ class User extends Authenticatable
      */
     public function hasCompletedTwoFactor(): bool
     {
-        return ! is_null($this->two_factor_email_code) && 
-               $this->two_factor_email_expires_at && 
-               $this->two_factor_email_expires_at->isFuture();
+        return $this->two_factor_verified;
+    }
+
+    /**
+     * Generate a new 2FA code and send it to the user.
+     */
+    public function generateTwoFactorCode(): void
+    {
+        $code = (string) rand(100000, 999999);
+        $this->forceFill([
+            'two_factor_email_code' => $code,
+            'two_factor_email_expires_at' => now()->addMinutes(10),
+            'two_factor_verified' => false,
+        ])->save();
+
+        // For now, we log it to the Laravel log for development purposes.
+        // In a production environment, you would use Mail::to($this->email)->send(new TwoFactorCodeMail($code));
+        \Log::info("2FA Code for {$this->email}: {$code}");
     }
 }

@@ -1,3 +1,21 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    *, *::before, *::after {
+        border-radius: 0 !important;
+    }
+}
+
+/* Fix for browser autofill background and text color */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-autofill:not(:checked):not([type=password]),
+input:-autofill:not(:checked):not([type=password]) {
+    -webkit-text-fill-color: #EDEDEC;
+    transition: background-color 5000s ease-in-out 0s;
+    background-color: #161615;
+}
+

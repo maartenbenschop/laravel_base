@@ -12,6 +12,8 @@ return Application::configure()
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'verify_2fa' => \App\Http\Middleware\VerifyTwoFactor::class,
+            'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
+            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
