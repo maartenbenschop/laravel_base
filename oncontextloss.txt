@@ -1,0 +1,36 @@
+# Project Context: laravel-base-v2
+# Path: C:\xampp\htdocs\projects\laravel-base-v2
+
+## Core Identity
+A highly stripped-down Laravel 12.0 base template designed for rapid deployment of applications requiring:
+- Custom 2FA (Email-based)
+- Role/Permission-based access control
+- Standard authentication scaffolding
+
+## Technical Stack
+- **Framework:** Laravel 12.0
+- **Database:** SQLite (`database/database.sqlite`)
+- **Auth Scaffolding:** Laravel Breeze (configured in dev)
+- **Permissions:** `spatie/laravel-permission` (^6.25)
+- **Frontend (Planned/Dev):** Tailwind CSS, Vite, Alpine.js (based on node_modules/package.json)
+
+## Current State (Skeleton/Incomplete)
+The project currently contains the "blueprints" but lacks the implementation files.
+- **Routing defined in:** `routes/web.php` and `routes/auth.php`.
+- **Migrations present for:** Users, Cache, Jobs, Permissions, and a custom 2FA columns migration (`2026_12_28_000000_add_two_factor_email_columns_to_users_table.php`).
+- **Missing implementation files:** 
+  - `app/Models/` (specifically `User.php` is needed for auth and 2FA logic).
+  - `app/Http/Controllers/` (all controllers referenced in `routes/auth.php` and custom routes are missing).
+  - `app/Middleware/` (custom `verify_2fa` middleware referenced in `web.php` is missing).
+
+## Key Implementation Details (from migrations/routes)
+- **2FA Logic:** Uses `two_factor_email_code` and `two_factor_email_expires_at` on the `users` table.
+- **Routing Structure:**
+  - Standard Breeze auth routes (register, login, forgot-password, etc.).
+  - Custom authenticated routes: `/dashboard`, `/verify-2fa` (GET/POST).
+  - Custom middleware: `verify_2fa` is applied to the dashboard and 2FA routes.
+- **Permissions:** Configured via Spatie permission package.
+
+## Developer Notes
+- The user intends to use this as a base for future projects.
+- The project is currently in a state of "defining the interface" (routes/migrations) before "implementing the logic" (controllers/models).
